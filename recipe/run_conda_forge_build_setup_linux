@@ -2,6 +2,14 @@
 
 export PYTHONUNBUFFERED=1
 
+# Abort stalled git HTTPS transfers (<1 KiB/s for >30s); git's own defaults are 0, i.e. off.
+if [ -z "${GIT_HTTP_LOW_SPEED_LIMIT:-}" ]; then
+    export GIT_HTTP_LOW_SPEED_LIMIT=1024
+fi
+if [ -z "${GIT_HTTP_LOW_SPEED_TIME:-}" ]; then
+    export GIT_HTTP_LOW_SPEED_TIME=30
+fi
+
 conda config --env --set show_channel_urls true
 conda config --env --set auto_update_conda false
 conda config --env --set add_pip_as_python_dependency false
