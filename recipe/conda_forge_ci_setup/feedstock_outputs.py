@@ -141,7 +141,7 @@ def request_copy(
     return (r.status_code == 200) or all(v for v in results["copied"].values())
 
 
-def is_valid_feedstock_output(project, outputs):
+def is_valid_feedstock_output(project, outputs, new_feedstock=False):
     """Test if feedstock outputs are valid (i.e., the outputs are allowed for that
     feedstock). Optionally register them if they do not exist.
 
@@ -154,6 +154,11 @@ def is_valid_feedstock_output(project, outputs):
         A list of outputs top validate. The list entries should be the
         full names with the platform directory, version/build info, and file extension
         (e.g., `noarch/blah-fa31b0-2020.04.13.15.54.07-py_0.tar.bz2`).
+    new_feedstock : bool, optional
+        Set if the feedstock does not exist yet (e.g., a recipe in staged-recipes).
+        Outputs not registered to any feedstock are then valid, since they are
+        registered to the new feedstock when it is created. Outputs already
+        registered must still be registered to this feedstock.
 
     Returns
     -------
@@ -182,7 +187,9 @@ def is_valid_feedstock_output(project, outputs):
             except requests.exceptions.HTTPError as exc:
                 if exc.response.status_code == 404:
                     # no output exists so see if we can add it
-                    valid[dist] = feedstock_outputs_config().get("auto_register_all", False)
+                    valid[dist] = new_feedstock or feedstock_outputs_config().get(
+                        "auto_register_all", False
+                    )
                     break
                 elif i < 2:
                     # wait and retry
@@ -219,14 +226,26 @@ def is_valid_feedstock_output(project, outputs):
     default=(),
     help="path to conda_build_config.yaml defining your base matrix",
 )
-def main(feedstock_name, recipe_dir, variant):
+@click.option(
+    "--new-feedstock",
+    is_flag=True,
+    default=False,
+    help=(
+        "the feedstock does not exist yet (e.g., a recipe in staged-recipes): "
+        "always validate, and allow outputs not registered to any feedstock "
+        "since they are registered when the feedstock is created"
+    ),
+)
+def main(feedstock_name, recipe_dir, variant, new_feedstock):
     """Validate the feedstock outputs."""
 
-
-    if is_conda_forge_output_validation_on():
+    # a new feedstock has no conda-forge.yml to opt in with
+    if new_feedstock or is_conda_forge_output_validation_on():
         distributions = built_distributions_from_recipe_variant(recipe_dir=recipe_dir, variant=variant)
         distributions = [os.path.relpath(p, conda_build.config.croot) for p in distributions]
-        results = is_valid_feedstock_output(feedstock_name, distributions)
+        results = is_valid_feedstock_output(
+            feedstock_name, distributions, new_feedstock=new_feedstock
+        )
 
         print("validation results:\n%s" % json.dumps(results, indent=2), flush=True)
         print(
