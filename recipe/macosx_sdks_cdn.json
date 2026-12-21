@@ -1,6 +1,6 @@
 {
   "aliases": {
-    "27": "27.2",
+    "27": "27.3",
     "26": "26.5",
     "15": "15.5",
     "14": "14.5",
@@ -9,24 +9,24 @@
     "11": "11.3"
   },
   "sdks": {
-    "27.2": {
-      "date": "2026-10-29",
+    "27.3": {
+      "date": "2026-12-14",
       "kind": "pkg",
-      "product": "142-50405",
-      "sdk": "MacOSX27.2.sdk",
-      "sha256": "1eb5196e069ad6e0abde1d750d967b7ea58f5b97f179dbf07aee2d00ca6c813e",
-      "size": 71479724,
-      "url": "https://swcdn.apple.com/content/downloads/53/49/142-50405-A_WOBLDDXP4W/wk3d2yw94ir1jieuddcu9b9tffxrb09bq8/CLTools_macOSNMOS_SDK.pkg",
-      "version": "27.2"
+      "product": "142-28105",
+      "sdk": "MacOSX27.3.sdk",
+      "sha256": "c83c0a30f02c70b1b36bc0b82aa8216ae8e0fb51fd768ce09072d7a1d4b356ec",
+      "size": 72008211,
+      "url": "https://swcdn.apple.com/content/downloads/08/36/142-28105-A_F0FG4R1Z8A/izhlhjech0hbdntjjczgxtbxekul3hbw4l/CLTools_macOSNMOS_SDK.pkg",
+      "version": "27.3"
     },
     "26.5": {
-      "date": "2026-10-29",
+      "date": "2026-12-14",
       "kind": "pkg",
-      "product": "142-50405",
+      "product": "142-28105",
       "sdk": "MacOSX26.5.sdk",
-      "sha256": "bc5740627396f791c6cb85556598d48f9d6b3d25f1cec0aa6927fd34881e7c6f",
-      "size": 61624678,
-      "url": "https://swcdn.apple.com/content/downloads/53/49/142-50405-A_WOBLDDXP4W/wk3d2yw94ir1jieuddcu9b9tffxrb09bq8/CLTools_macOSLMOS_SDK.pkg",
+      "sha256": "66a9f690e2920f16ecde0b28f718285f577d69ec3fac1f40d4e9ac2d4cb3c04d",
+      "size": 61633642,
+      "url": "https://swcdn.apple.com/content/downloads/08/36/142-28105-A_F0FG4R1Z8A/izhlhjech0hbdntjjczgxtbxekul3hbw4l/CLTools_macOSLMOS_SDK.pkg",
       "version": "26.5"
     },
     "15.5": {
