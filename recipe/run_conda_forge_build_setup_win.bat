@@ -110,52 +110,33 @@ if not "%CUDA_VERSION%" == "None" (
 REM windows lowercase env variables passed through python os.environ
 REM become upper case variables because of the way conda-build passes
 REM through environment variables. We avoid using these variable names
-REM by using the cf_ prefix
-
-if [%cf_build_platform%]==[] (
-    if [%build_platform%]==[] (
-        conda.exe info --json | shyaml get-value platform > build_platform.txt
-        set /p cf_build_platform=<build_platform.txt
-        REM for backwards compat. Remove when conda-smithy doesn't use this anymore
-        set /p build_platform=<build_platform.txt
-        del build_platform.txt
-    ) else (
-        set cf_build_platform=%build_platform%
-    )
-    set need_backcompat=1
-)
+REM by using CF_BUILD_PLATFORM, set by smithy since v2026.12.19, see
+REM https://github.com/conda-forge/conda-smithy/pull/2789
 
 type .ci_support\%CONFIG%.yaml | shyaml get-value host_platform.0 None > host_platform.txt
-set /p cf_host_platform=<host_platform.txt
+set /p CF_HOST_PLATFORM=<host_platform.txt
 del host_platform.txt
 
 type .ci_support\%CONFIG%.yaml | shyaml get-value target_platform.0 None > target_platform.txt
-set /p cf_target_platform=<target_platform.txt
+set /p CF_TARGET_PLATFORM=<target_platform.txt
 del target_platform.txt
 
 :: if neither host nor target platform is set, inherit build_platform for both;
 :: if one is unset (but not both), inherit the value from the other
-if "%cf_host_platform%-%cf_target_platform%" == "None-None" (
-    set cf_host_platform=%cf_build_platform%
-    set cf_target_platform=%cf_build_platform%
+if "%CF_HOST_PLATFORM%-%CF_TARGET_PLATFORM%" == "None-None" (
+    set CF_HOST_PLATFORM=%CF_BUILD_PLATFORM%
+    set CF_TARGET_PLATFORM=%CF_BUILD_PLATFORM%
 )
-if "%cf_host_platform%" == "None" (
-    set cf_host_platform=%cf_target_platform%
+if "%CF_HOST_PLATFORM%" == "None" (
+    set CF_HOST_PLATFORM=%CF_TARGET_PLATFORM%
 )
-if "%cf_target_platform%" == "None" (
-    set cf_target_platform=%cf_host_platform%
-)
-
-if [%need_backcompat%]==[1] (
-    REM for backwards compat. Remove when conda-smithy doesn't use this anymore
-    set host_platform=%cf_host_platform%
+if "%CF_TARGET_PLATFORM%" == "None" (
+    set CF_TARGET_PLATFORM=%CF_HOST_PLATFORM%
 )
 
-echo "cf_build_platform: %cf_build_platform%"
-echo "cf_host_platform: %cf_host_platform%"
-echo "cf_target_platform: %cf_target_platform%"
-echo "build_platform: %build_platform%"
-echo "host_platform: %host_platform%"
+echo "CF_BUILD_PLATFORM: %CF_BUILD_PLATFORM%"
+echo "CF_HOST_PLATFORM: %CF_HOST_PLATFORM%"
+echo "CF_TARGET_PLATFORM: %CF_TARGET_PLATFORM%"
 
 type .ci_support\%CONFIG%.yaml
 
@@ -171,17 +152,17 @@ if not "%CONDA_OVERRIDE_CUDA_ARCH%" == "" (
     echo set "CONDA_OVERRIDE_CUDA_ARCH=%CONDA_OVERRIDE_CUDA_ARCH%" >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
 )
 REM these are set for persistency across scripts
-echo set "cf_build_platform=%cf_build_platform%"        >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
-echo set "cf_host_platform=%cf_host_platform%"          >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
-echo set "cf_target_platform=%cf_target_platform%"      >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
+echo set "CF_BUILD_PLATFORM=%CF_BUILD_PLATFORM%"        >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
+echo set "CF_HOST_PLATFORM=%CF_HOST_PLATFORM%"          >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
+echo set "CF_TARGET_PLATFORM=%CF_TARGET_PLATFORM%"      >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
 
 set CONDA_BUILD_SKIP_TESTS=0
 
-if NOT "%cf_host_platform%" == "%cf_build_platform%" (
+if NOT "%CF_HOST_PLATFORM%" == "%CF_BUILD_PLATFORM%" (
     set CONDA_BUILD_SKIP_TESTS=1
 )
 
-if "%cf_host_platform%-%cf_build_platform%-%PROCESSOR_ARCHITECTURE%" == "win-arm64-win-64-ARM64" (
+if "%CF_HOST_PLATFORM%-%CF_BUILD_PLATFORM%-%PROCESSOR_ARCHITECTURE%" == "win-arm64-win-64-ARM64" (
     echo set "CROSSCOMPILING_EMULATOR=1"          >> "%CONDA_PREFIX%\etc\conda\activate.d\conda-forge-ci-setup-activate.bat"
     echo CROSSCOMPILING_EMULATOR:                 >> ".ci_support\%CONFIG%.yaml"
     echo - 1                                      >> ".ci_support\%CONFIG%.yaml"
