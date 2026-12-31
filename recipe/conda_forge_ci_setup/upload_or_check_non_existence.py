@@ -174,6 +174,8 @@ def upload_or_check(
         for path in paths if (path.endswith('.tar.bz2') or path.endswith(".conda"))
         if split_pkg(path)[1] in allowed_dist_names
     ]
+    if not built_distributions:
+        print("No built distributions found to upload.")
 
     # This is the actual fix where we create the token file once and reuse it
     # for all uploads
@@ -189,6 +191,9 @@ def upload_or_check(
                             cli, name, version, path, prod_owner, channel,
                         ):
                             # package already in production
+                            print(
+                                "Distribution {} already exists on {}. "
+                                "Skipping upload.".format(path, prod_owner))
                             need_copy = False
                             break
                         elif not built_distribution_already_exists(
